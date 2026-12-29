@@ -1,0 +1,23 @@
+<!doctype html>
+<html data-files="1" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sanad</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Sanad <span lang="ar">سَنَد</span></h1>
+  <p>Every invoice decided, with the reason on record</p>
+  <a href="report.html">Audit report</a>
+</header>
+<main>
+  <section class="book" aria-label="Invoices"><table>
+    <thead><tr><th>Invoice</th><th>Total, EGP</th><th>Decision</th></tr></thead><tbody id="rows"></tbody></table></section>
+  <article class="voucher" id="voucher" aria-live="polite"></article>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
