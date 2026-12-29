@@ -1,0 +1,28 @@
+[project]
+name = "sanad"
+version = "0.1.0"
+description = "A team of agents that decides supplier invoices and can show why, on Meko"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+authors = [{ name = "Mustafa ElSherif" }]
+dependencies = []
+
+[project.scripts]
+sanad = "sanad.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.package-data]
+sanad = ["policy.md", "static/*"]
+
+[tool.ruff]
+line-length = 140
+
+[tool.pytest.ini_options]
+pythonpath = [".", "tests"]

@@ -1,0 +1,27 @@
+{
+  "with shared memory": {
+    "right": 44,
+    "of": 44,
+    "paid_wrongly": [],
+    "held": 10,
+    "asked_again": [],
+    "fraud_refused": 3,
+    "fraud": 3
+  },
+  "without": {
+    "right": 36,
+    "of": 44,
+    "paid_wrongly": [],
+    "held": 18,
+    "asked_again": [
+      "V010",
+      "V018",
+      "V022",
+      "V031",
+      "V038",
+      "V040"
+    ],
+    "fraud_refused": 1,
+    "fraud": 3
+  }
+}
