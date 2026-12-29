@@ -4,6 +4,8 @@
 
 In Arabic accounting a *sanad* is the voucher behind a payment. The word also means the chain of people who passed something on. Sanad does both: every decision has a voucher, and every voucher is a chain that can be checked.
 
+[**Open the demo**](https://mustafa-elsherif.github.io/sanad/) · [Two-minute video](https://mustafa-elsherif.github.io/sanad/demo.mp4) · [Slides](https://mustafa-elsherif.github.io/sanad/slides.pdf)
+
 ![A refused invoice, with the reason, the policy and the steps](docs/voucher.png)
 
 ## The problem
@@ -71,7 +73,7 @@ sanad serve                         # http://127.0.0.1:8080
 | `sanad seal V012` | Edits a copy of the record and shows that it is noticed |
 | `sanad report` | The audit numbers |
 | `sanad compare` | The table above |
-| `sanad export site` | The page as plain files, read only |
+| `sanad export site` | The page as plain files, read only. The demo above is one |
 
 To read invoices with a language model, set `SANAD_MODEL_URL`, `SANAD_MODEL` and `SANAD_MODEL_KEY` to any OpenAI-compatible endpoint, local ones included, and add `--model`. A value that is not written in the document is dropped. Without a model, a built-in reader handles the sample layout.
 
