@@ -1,4 +1,4 @@
-"""sanad run | explain | report | compare | resume | seal | serve"""
+"""sanad run | explain | report | compare | resume | seal | serve | export"""
 
 import argparse
 import copy
@@ -8,12 +8,14 @@ import sys
 import time
 
 from .books import Books
-from .case import Record, Team
+from .case import Team
 from .data import Month
 from .explain import as_text, explain, reading_seconds
 from .meko import Meko, MekoError
 from .policy import Policy
+from .record import Record
 from .report import audit, compare
+from .web import App, export, serve
 
 
 def build(args, name=None, memory=True, quiet=False):
@@ -44,7 +46,6 @@ def go(team, month, show=True, answers=True):
 
 
 def main(argv=None):
-    signal.signal(signal.SIGPIPE, signal.SIG_DFL)
     p = argparse.ArgumentParser(prog="sanad", description=__doc__)
     p.add_argument("--datapack", default="sanad")
     p.add_argument("--books", default="sanad.db", help="the buyer's books, one SQLite file")
@@ -57,7 +58,10 @@ def main(argv=None):
     sub.add_parser("report", help="the audit report, as JSON").add_argument("--full", action="store_true")
     sub.add_parser("compare", help="the same month with and without shared memory")
     sub.add_parser("serve", help="the web page").add_argument("--port", type=int, default=8080)
+    sub.add_parser("export", help="the page as plain files, read only").add_argument("folder")
     args = p.parse_args(argv)
+    if args.do != "serve" and hasattr(signal, "SIGPIPE"):
+        signal.signal(signal.SIGPIPE, signal.SIG_DFL)  # `sanad run | head` ends quietly; the server must outlive a closed tab
     try:
         if args.do == "compare":
             out = {}
@@ -95,8 +99,10 @@ def main(argv=None):
                 r.pop("rows")
             print(json.dumps(r, indent=2, ensure_ascii=False))
         elif args.do == "serve":
-            from .web import serve
             serve(team, month, args.port)
+        elif args.do == "export":
+            export(App(team, month), args.folder)
+            print(f"Wrote {args.folder}")
     except MekoError as error:
         print(f"Meko: {error}", file=sys.stderr)
         return 1

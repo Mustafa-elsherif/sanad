@@ -18,7 +18,10 @@ const ASKS = {
 };
 let current = null;
 
+const FILES = document.documentElement.dataset.files;
 async function api(path, body) {
+  // A page exported as files has no server: /api/case/V012 becomes data/case-V012.json.
+  if (FILES) return (await fetch(`data/${path.slice(5).replace("/", "-")}.json`)).json();
   const r = await fetch(path, body === undefined ? {} : {
     method: "POST", headers: { "content-type": "application/json", "x-sanad": "1" }, body: JSON.stringify(body) });
   const data = await r.json();

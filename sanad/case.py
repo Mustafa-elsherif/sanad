@@ -11,66 +11,9 @@ import json
 import time
 
 from .agents import TEAM, WORDS, seen
+from .explain import as_text, explain
 from .meko import MekoError
-
-OWNER = "sanad"
-
-
-def plain(value):
-    """The same value however it was stored: a database may hand 37962.0 back as 37962."""
-    if isinstance(value, dict):
-        return {k: plain(v) for k, v in value.items()}
-    if isinstance(value, list):
-        return [plain(v) for v in value]
-    if isinstance(value, float) and value.is_integer():
-        return int(value)
-    return value
-
-
-def link(step):
-    """The fingerprint of one step, over everything in it except the fingerprint itself."""
-    body = plain({k: v for k, v in step.items() if k != "hash"})
-    return hashlib.sha256(json.dumps(body, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
-
-
-class Record:
-    """One case's conversation in Meko."""
-
-    def __init__(self, meko, case, title="", run="1"):
-        self.meko = meko
-        self.case = case
-        made = meko.call("conversation_create", agent_id=OWNER, session_id=f"sanad:{meko.datapack}:{case}:{run}",
-                         title=title or case, metadata={"case": case})
-        self.id = made["id"]
-
-    def steps(self):
-        got = self.meko.call("conversation_get", agent_id=OWNER, conversation_id=self.id, include_messages=True)
-        out = []
-        for m in sorted(got.get("messages") or [], key=lambda m: (m.get("metadata") or {}).get("n", 0)):
-            meta = m.get("metadata") or {}
-            if isinstance(meta, str):
-                meta = json.loads(meta)
-            if "agent" in meta:
-                out.append(meta)
-        return out
-
-    def add(self, step, asked, said, plan):
-        self.meko.call("conversation_add_message", agent_id=OWNER, conversation_id=self.id, input=asked, output=said,
-                       reasoning=step.get("why", ""), plan=plan, metadata=step, seed=f"{self.id}:{step['n']}")
-
-    @staticmethod
-    def problems(steps):
-        out, before = [], ""
-        for n, step in enumerate(steps, 1):
-            if step["n"] != n:
-                out.append(f"step {n} is missing")
-                break
-            if step["prev"] != before:
-                out.append(f"step {n} does not follow the step before it")
-            if link(step) != step["hash"]:
-                out.append(f"step {n} was changed after it was written")
-            before = step["hash"]
-        return out
+from .record import Record, link
 
 
 class Desk:
@@ -146,7 +89,15 @@ class Team:
             steps.append(step)
             if agent.name == "decider":
                 self.books.record(case, desk.facts, desk.document["supplier"], step["decision"])
+            if agent.name == "checker":
+                self._keep_voucher(record, steps)
         return steps
+
+    def _keep_voucher(self, record, steps):
+        """The explanation as one file in Meko, so it can be handed to someone who has no access to the records."""
+        text = as_text(explain(steps)).encode()
+        self.meko.call("artifact_put", agent_id="sanad_checker", conversation_id=record.id, filename=f"{record.case}.txt",
+                       content_type="text/plain", content_base64=base64.b64encode(text).decode())
 
     @staticmethod
     def _said(agent, step):
@@ -185,14 +136,14 @@ class Team:
         """Puts the policy in the datapack's knowledge base, through Meko's own upload."""
         raw = self.policy.text.encode()
         name = f"payment-policy-{self.policy.version}.md"
-        setup = self.meko.call("conversation_create", agent_id=OWNER, session_id="sanad:policy", title="Payment policy")["id"]
-        got = self.meko.call("knowledgebase_upload_document", agent_id=OWNER, conversation_id=setup, filename=name, size=len(raw),
+        setup = self.meko.call("conversation_create", agent_id=Record.owner, session_id="sanad:policy", title="Payment policy")["id"]
+        got = self.meko.call("knowledgebase_upload_document", agent_id=Record.owner, conversation_id=setup, filename=name, size=len(raw),
                              content_hash=hashlib.sha256(raw).hexdigest(), content_head_base64=base64.b64encode(raw[:3072]).decode())
         if got.get("url"):
             self.meko.post_file(got["url"], got.get("fields") or {}, name, raw)
         until = time.time() + wait
         while time.time() < until:
-            state = self.meko.call("knowledgebase_document_status", agent_id=OWNER, conversation_id=setup, document_key=got["key"])
+            state = self.meko.call("knowledgebase_document_status", agent_id=Record.owner, conversation_id=setup, document_key=got["key"])
             if state.get("state") == "completed":
                 return state
             if state.get("state") == "failed":

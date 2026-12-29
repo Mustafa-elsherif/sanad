@@ -6,12 +6,13 @@ import pytest
 from fake_meko import FakeMeko
 
 from sanad.books import Books
-from sanad.case import Record, Team, link
+from sanad.case import Team
 from sanad.data import Month
 from sanad.explain import as_text, explain, reading_seconds
 from sanad.meko import Meko, MekoError
 from sanad.policy import Policy
 from sanad.reader import by_pattern, claims, read
+from sanad.record import Record, link
 from sanad.web import App
 
 

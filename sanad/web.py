@@ -7,9 +7,9 @@ from pathlib import Path
 from threading import Lock
 from urllib.parse import urlparse
 
-from .case import Record
 from .explain import as_text, explain, reading_seconds
 from .meko import MekoError
+from .record import Record
 from .report import audit
 
 STATIC = Path(__file__).with_name("static")
@@ -88,6 +88,27 @@ class App:
         return {"before": Record.problems(steps), "sentence": before, "edited": f["text"], "after": Record.problems(changed)}
 
 
+def export(app, folder):
+    """The page as plain files, read only, so a finished run can be shown on any web host."""
+    folder = Path(folder)
+    (folder / "data").mkdir(parents=True, exist_ok=True)
+    for file in STATIC.iterdir():
+        body = file.read_bytes()
+        if file.suffix == ".html":
+            body = body.replace(b"<html ", b'<html data-files="1" ', 1).replace(b'href="/report"', b'href="report.html"').replace(b'href="/"', b'href="./"')
+        (folder / file.name).write_bytes(body)
+
+    def write(name, value):
+        (folder / "data" / f"{name}.json").write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
+
+    listing = app.listing()
+    write("cases", listing)
+    write("report", audit(app.team, [r["id"] for r in listing["rows"]]))
+    for row in listing["rows"]:
+        write(f"case-{row['id']}", {**app.show(row["id"]), "ask": False})
+        write(f"seal-{row['id']}", app.seal(row["id"]))
+
+
 def handler(app):
     class Handler(BaseHTTPRequestHandler):
         server_version = "Sanad"
@@ -102,8 +123,11 @@ def handler(app):
             self.send_header("content-length", str(len(body)))
             self.send_header("x-content-type-options", "nosniff")
             self.send_header("content-security-policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'")
-            self.end_headers()
-            self.wfile.write(body)
+            try:
+                self.end_headers()
+                self.wfile.write(body)
+            except ConnectionError:
+                self.close_connection = True  # the reader closed the page
 
         def answer(self, work):
             try:

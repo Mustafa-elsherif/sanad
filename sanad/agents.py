@@ -135,7 +135,7 @@ class Watcher:
                                   ("domain", f["domain"], f"domain {f['domain']}")):
             for m in desk.recall(f"is the {words} known fraud?", {"kind": "fraud", key: value})[:1]:
                 out.append(finding("P10", "stop", f"The {words} was confirmed as fraud by {m['metadata']['by']} "
-                                   f"in case {m['metadata']['case']}.", seen("memory", m["id"], m["memory"])))
+                                   f"(case {m['metadata']['case']}).", seen("memory", m["id"], m["memory"])))
         return out
 
     @staticmethod

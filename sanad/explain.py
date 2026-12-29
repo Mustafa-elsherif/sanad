@@ -1,6 +1,6 @@
 """Explains a decision to someone who has never seen the system, using only its record in Meko."""
 
-from .case import Record
+from .record import Record
 
 VERB = {"pay": "was paid", "hold": "was held for a person", "reject": "was refused"}
 THEN = {"pay": "it would have been paid", "hold": "it would have been held for a person", "reject": "it would still have been refused"}

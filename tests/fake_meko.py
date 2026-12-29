@@ -9,7 +9,7 @@ class FakeMeko:
     datapack = "test"
 
     def __init__(self):
-        self.conversations, self.memories, self.chunks, self.calls = {}, [], [], []
+        self.conversations, self.memories, self.chunks, self.calls, self.files = {}, [], [], [], {}
 
     def call(self, tool, **a):
         self.calls.append((tool, a.get("agent_id")))
@@ -33,6 +33,10 @@ class FakeMeko:
     def memory_add(self, text, metadata, agent_id, conversation_id):
         self.memories.append({"id": str(uuid.uuid4()), "memory": text, "metadata": metadata})
         return {"results": [self.memories[-1]]}
+
+    def artifact_put(self, filename, content_base64, **_):
+        self.files[filename] = content_base64
+        return {"artifact_id": filename}
 
     def context_search(self, query, force_source, limit, filters=None, **_):
         if force_source == "knowledge_base":

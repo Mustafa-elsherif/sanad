@@ -34,6 +34,7 @@ Someone emails a real-looking invoice with a new bank account, and it gets paid.
 | Memory | What people answered: an approved price and its end date, a confirmed account, a known fraud |
 | Metadata filters | An answer about one supplier is never used for another, except fraud, which applies to all |
 | Knowledge base | The payment policy. The Decider fetches the clause it quotes |
+| Artifacts | The explanation of each decision, as one file to hand over |
 | Call log | Every search runs under the agent's own name, so Meko's trace shows who looked for what |
 | Datapack | One per company |
 
@@ -70,6 +71,7 @@ sanad serve                         # http://127.0.0.1:8080
 | `sanad seal V012` | Edits a copy of the record and shows that it is noticed |
 | `sanad report` | The audit numbers |
 | `sanad compare` | The table above |
+| `sanad export site` | The page as plain files, read only |
 
 To read invoices with a language model, set `SANAD_MODEL_URL`, `SANAD_MODEL` and `SANAD_MODEL_KEY` to any OpenAI-compatible endpoint, local ones included, and add `--model`. A value that is not written in the document is dropped. Without a model, a built-in reader handles the sample layout.
 
